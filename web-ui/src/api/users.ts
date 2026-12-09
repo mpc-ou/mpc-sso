@@ -61,6 +61,14 @@ export const usersApi = {
     const qs = params.toString();
     return api.get<string[]>(`/admin/users/ids${qs ? `?${qs}` : ''}`);
   },
+  exportAll: (search = '', webRole = '', status = '') => {
+    const params = new URLSearchParams();
+    if (search) params.set('search', search);
+    if (webRole) params.set('webRole', webRole);
+    if (status) params.set('status', status);
+    const qs = params.toString();
+    return api.get<unknown>(`/admin/users/export${qs ? `?${qs}` : ''}`);
+  },
   get: (id: string) => api.get<User>(`/admin/users/${id}`),
   create: (payload: CreateUserPayload) => api.post<User>('/admin/users', payload),
   update: (id: string, payload: UpdateUserPayload) =>

@@ -59,6 +59,25 @@ export class UsersService {
     return users.map((u) => u.id);
   }
 
+  /** Full personnel dump (profile + club roles + departments), no password. Ignores pagination. */
+  async exportAll(query: UserQueryDto) {
+    const users = await this.prisma.user.findMany({
+      where: this.buildWhere(query),
+      orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }],
+      include: {
+        clubRoles: {
+          include: { department: true },
+          orderBy: { startAt: 'desc' },
+        },
+      },
+    });
+    return {
+      exportedAt: new Date().toISOString(),
+      total: users.length,
+      users: users.map((u) => toSafeUser(u)),
+    };
+  }
+
   async list(query: UserQueryDto) {
     const where = this.buildWhere(query);
 

@@ -12,6 +12,7 @@ import {
   Edit,
   Lock,
   LockOpen,
+  Download,
 } from 'lucide-react';
 import { usersApi } from '@/api/users';
 import { Badge } from '@/components/ui/badge';
@@ -189,6 +190,22 @@ export function UserListPage() {
     }
   };
 
+  const exportMutation = useMutation({
+    mutationFn: () => usersApi.exportAll(search, role, status),
+    onSuccess: (data) => {
+      const blob = new Blob([JSON.stringify(data, null, 2)], {
+        type: 'application/json',
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `nhan-su-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    },
+    onError: (err: Error) => alert(err.message),
+  });
+
   const handleLockAll = (isProfileLocked: boolean) => {
     const verb = isProfileLocked ? 'khoá' : 'mở khoá';
     if (
@@ -258,7 +275,17 @@ export function UserListPage() {
             <LockOpen className="h-4 w-4" />
             Mở khoá toàn bộ user
           </Button>
-          <Link to="/users/new" className={buttonVariants()}>
+          <Button
+            variant="outline"
+            onClick={() => exportMutation.mutate()}
+            disabled={exportMutation.isPending}
+            className="flex items-center gap-1.5"
+            title="Xuất toàn bộ dữ liệu nhân sự (theo bộ lọc hiện tại) ra file JSON"
+          >
+            <Download className="h-4 w-4" />
+            Xuất JSON
+          </Button>
+          <Link to="/users/new"className={buttonVariants()}>
             Tạo user mới
           </Link>
         </div>

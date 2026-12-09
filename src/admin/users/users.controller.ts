@@ -63,6 +63,11 @@ export class UsersController {
     return this.usersService.list(query);
   }
 
+  @Get('export')
+  exportAll(@Query() query: UserQueryDto) {
+    return this.usersService.exportAll(query);
+  }
+
   @Get('ids')
   listIds(@Query() query: UserQueryDto) {
     return this.usersService.listIds(query);
