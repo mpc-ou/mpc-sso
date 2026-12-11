@@ -5,3 +5,6 @@ web/dist
 backups
 *.log
 .DS_Store
+
+# Code cũ (NestJS), chỉ giữ cục bộ để tham chiếu
+.backup/
