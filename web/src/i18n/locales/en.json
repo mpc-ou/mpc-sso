@@ -1,0 +1,33 @@
+{
+  "common": { "email": "Email", "name": "Name", "cancel": "Cancel", "delete": "Delete", "create": "Create", "copy": "Copy", "copied": "Copied", "loading": "Loading…", "empty": "No data yet", "search": "Search by email or name", "prev": "Previous", "next": "Next", "logout": "Sign out", "back": "Back to sign in", "retry": "Try again", "rights": "Mobile Programing Club. All rights reserved." },
+  "login": {
+    "heading": "Sign in",
+    "headingClient": "Sign in to {{client}}",
+    "subtitle": "Sign in so we know who you are!",
+    "google": "Continue with Google",
+    "divider": "Or use a code sent by email",
+    "emailPlaceholder": "m.example@gmail.com",
+    "sendCode": "Send sign-in code",
+    "sending": "Sending…",
+    "codeSent": "A 6-digit code was sent to {{email}}. It is valid for 10 minutes.",
+    "codeLabel": "Sign-in code",
+    "verify": "Sign in",
+    "verifying": "Verifying…",
+    "changeEmail": "Use a different email",
+    "resend": "Resend code",
+    "resendIn": "Resend in {{s}}s",
+    "sideLabel": "✨ Slogan",
+    "sideTitle": "Where there's a bug,<1/>there's <2>MPC</2>!",
+    "sideSubtitle": "Faculty of Information Technology — HCMOU",
+    "errors": { "INVALID_OTP": "The code is wrong or expired.", "TOO_MANY_ATTEMPTS": "Too many attempts, request a new code.", "BANNED_USER": "This account is suspended.", "generic": "Something went wrong, please try again." }
+  },
+  "consent": { "title": "Authorize access", "body": "<1>{{client}}</1> wants to access your account with these permissions:", "allow": "Allow", "deny": "Deny", "as": "Signed in as {{email}}", "scopes": { "openid": "Identify who you are", "profile": "Your name and avatar", "email": "Your email address", "offline_access": "Keep you signed in when you are away" } },
+  "errorPage": { "title": "Something went wrong", "unknown": "The request is invalid or expired. Please retry from your app.", "codes": { "banned": "Your account is suspended.", "access_denied": "You declined the request.", "EMAIL_DOMAIN_NOT_ALLOWED": "This email domain is not allowed.", "invalid_client": "Invalid application.", "invalid_request": "Invalid request." } },
+  "admin": {
+    "title": "MPC SSO", "forbidden": "You are not an admin.", "signedInAs": "Signed in as",
+    "nav": { "clients": "Applications (OIDC)", "users": "Users", "events": "Login events" },
+    "clients": { "title": "OIDC applications", "add": "Add application", "name": "Application name", "uris": "Redirect URIs", "urisHint": "One URI per line", "skipConsent": "Skip consent screen (first-party app)", "scope": "Scope", "created": "Application created", "secretOnce": "Save the client_secret now — it will not be shown again.", "confirmDelete": "Delete \"{{name}}\"? All its tokens will stop working.", "firstParty": "First-party", "thirdParty": "Third-party", "id": "Client ID", "issuer": "Issuer", "disabled": "Disabled" },
+    "users": { "title": "Users", "role": "Role", "status": "Status", "joined": "Joined", "active": "Active", "banned": "Banned", "ban": "Ban", "unban": "Unban", "banReason": "Reason (optional)", "confirmBan": "Ban {{email}}? All sessions and tokens will be revoked.", "verified": "Verified", "unverified": "Unverified", "total": "{{n}} users" },
+    "events": { "title": "Login events", "time": "Time", "user": "User", "method": "Method", "ip": "IP", "result": "Result" }
+  }
+}
