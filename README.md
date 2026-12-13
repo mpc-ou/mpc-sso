@@ -16,7 +16,7 @@ Email OTP khi chưa có `RESEND_API_KEY` sẽ in mã ra log của `wrangler dev`
 ```
 wrangler d1 create mpc-sso            # điền database_id vào wrangler.jsonc
 wrangler secret put BETTER_AUTH_SECRET GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET RESEND_API_KEY
-pnpm deploy
+pnpm release
 ```
 Issuer OIDC: `${BETTER_AUTH_URL}/api/auth` — báo bên Portal đặt `SSO_ISSUER` đúng giá trị này.
 
