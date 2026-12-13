@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import AdminLayout from './pages/admin/AdminLayout';
 import ClientsPage from './pages/admin/ClientsPage';
 import EventsPage from './pages/admin/EventsPage';
+import SyncPage from './pages/admin/SyncPage';
 import UsersPage from './pages/admin/UsersPage';
 import ConsentPage from './pages/ConsentPage';
 import ErrorPage from './pages/ErrorPage';
@@ -19,6 +20,7 @@ export default function App() {
           <Route path="clients" element={<ClientsPage />} />
           <Route path="users" element={<UsersPage />} />
           <Route path="events" element={<EventsPage />} />
+          <Route path="sync" element={<SyncPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>

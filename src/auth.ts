@@ -1,12 +1,15 @@
 import { betterAuth } from 'better-auth';
+import { APIError } from 'better-auth/api';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { admin, emailOTP, jwt } from 'better-auth/plugins';
 import { oauthProvider } from '@better-auth/oauth-provider';
+import { eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/d1';
 import * as authSchema from './db/auth-schema';
 import * as schema from './db/schema';
 import { list, type Bindings } from './env';
 import { sendMail } from './services/mailer';
+import { isEmailAllowed } from './services/portal';
 
 export const ISSUER_PATH = '/api/auth';
 
@@ -20,6 +23,11 @@ export function createAuth(env: Bindings) {
   const domains = list(env.ALLOWED_EMAIL_DOMAINS);
   const admins = list(env.ADMIN_EMAILS);
   const baseURL = env.BETTER_AUTH_URL.replace(/\/$/, '');
+
+  /** Chỉ thành viên Portal (active/paused) hoặc admin mới được đăng nhập. */
+  const assertMember = async (email: string) => {
+    if (!(await isEmailAllowed(env, db, email))) throw new APIError('FORBIDDEN', { message: 'NOT_A_MEMBER', code: 'NOT_A_MEMBER' });
+  };
 
   return betterAuth({
     baseURL,
@@ -44,14 +52,19 @@ export function createAuth(env: Bindings) {
           before: async (user) => {
             const email = user.email.toLowerCase();
             if (domains.length && !domains.some((d) => email.endsWith('@' + d))) {
-              throw new Error('EMAIL_DOMAIN_NOT_ALLOWED');
+              throw new APIError('FORBIDDEN', { message: 'EMAIL_DOMAIN_NOT_ALLOWED', code: 'EMAIL_DOMAIN_NOT_ALLOWED' });
             }
+            await assertMember(email);
             return { data: { ...user, email, role: admins.includes(email) ? 'admin' : 'user' } };
           },
         },
       },
       session: {
         create: {
+          before: async (session) => {
+            const [u] = await db.select({ email: authSchema.user.email }).from(authSchema.user).where(eq(authSchema.user.id, session.userId)).limit(1);
+            if (u) await assertMember(u.email);
+          },
           after: async (session, ctx) => {
             const path = ctx?.path ?? '';
             const method = path.includes('email-otp') ? 'email-otp' : path.includes('callback') ? 'google' : 'other';
@@ -82,6 +95,7 @@ export function createAuth(env: Bindings) {
         expiresIn: 600,
         allowedAttempts: 5,
         async sendVerificationOTP({ email, otp }) {
+          await assertMember(email); // không gửi mail cho người ngoài CLB (tiết kiệm hạn mức Resend)
           await sendMail(env, email, `Mã đăng nhập MPC SSO: ${otp}`,
             `<p>Mã đăng nhập của bạn là <b style="font-size:20px">${otp}</b>.</p><p>Mã có hiệu lực 10 phút. Nếu không phải bạn yêu cầu, hãy bỏ qua email này.</p>`);
         },

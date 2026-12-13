@@ -11,6 +11,12 @@ export interface Bindings {
   ADMIN_EMAILS: string;
   ALLOWED_EMAIL_DOMAINS: string;
   TRUSTED_ORIGINS: string;
+  /** Gốc URL của Portal, vd https://portal.mpclub.dev */
+  PORTAL_URL?: string;
+  /** Khoá `cpk_…` quyền directory:read (Portal → Cài đặt → Ứng dụng & API) */
+  PORTAL_API_KEY?: string;
+  /** Bí mật ký webhook `whsec_…` */
+  PORTAL_WEBHOOK_SECRET?: string;
 }
 
 export const list = (v: string | undefined) =>

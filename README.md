@@ -23,3 +23,15 @@ Issuer OIDC: `${BETTER_AUTH_URL}/api/auth` — báo bên Portal đặt `SSO_ISSU
 ## DB
 `pnpm db:backup [--remote]` · `pnpm db:restore <dir> [--remote] [--force]` · `pnpm db:migrate-legacy --dry-run` · `pnpm db:verify`
 Đổi plugin/cấu hình better-auth → `pnpm auth:generate && pnpm db:generate`.
+
+## Đồng bộ thành viên từ Portal
+SSO chỉ cho **active / paused** đăng nhập (admin trong `ADMIN_EMAILS` luôn được). Danh sách lấy từ Portal:
+- Cron mỗi giờ (tăng dần) + 03:30 UTC (toàn bộ); webhook `POST /api/portal/webhook`; nút "Đồng bộ ngay" ở Admin → Đồng bộ Portal.
+- Portal sập → dùng bản đồng bộ gần nhất. Danh sách trống (chưa đồng bộ lần nào) → chỉ admin đăng nhập được.
+```
+# var: PORTAL_URL trong wrangler.jsonc. Secret:
+pnpm exec wrangler secret put PORTAL_API_KEY          # khoá cpk_… quyền directory:read (Portal → Cài đặt → Ứng dụng & API)
+pnpm exec wrangler secret put PORTAL_WEBHOOK_SECRET   # whsec_… khi thêm webhook trỏ tới https://<sso>/api/portal/webhook
+```
+Webhook đăng ký 3 sự kiện: `member.created`, `member.updated`, `directory.changed`.
+Thử local: `node scripts/mock-portal.mjs` rồi `node scripts/sync-e2e.mjs` (cần `pnpm dev`, và `.dev.vars` có `PORTAL_URL=http://localhost:9911`, `PORTAL_API_KEY=cpk_test`, `PORTAL_WEBHOOK_SECRET=whsec_test`, `BETTER_AUTH_URL=http://localhost:8787`).

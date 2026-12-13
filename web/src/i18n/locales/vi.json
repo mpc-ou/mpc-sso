@@ -1,5 +1,22 @@
 {
-  "common": { "email": "Email", "name": "Tên", "cancel": "Huỷ", "delete": "Xoá", "create": "Tạo", "copy": "Sao chép", "copied": "Đã sao chép", "loading": "Đang tải…", "empty": "Chưa có dữ liệu", "search": "Tìm theo email hoặc tên", "prev": "Trước", "next": "Sau", "logout": "Đăng xuất", "back": "Về trang đăng nhập", "retry": "Thử lại", "rights": "Mobile Programing Club. Bảo lưu mọi quyền." },
+  "common": {
+    "email": "Email",
+    "name": "Tên",
+    "cancel": "Huỷ",
+    "delete": "Xoá",
+    "create": "Tạo",
+    "copy": "Sao chép",
+    "copied": "Đã sao chép",
+    "loading": "Đang tải…",
+    "empty": "Chưa có dữ liệu",
+    "search": "Tìm theo email hoặc tên",
+    "prev": "Trước",
+    "next": "Sau",
+    "logout": "Đăng xuất",
+    "back": "Về trang đăng nhập",
+    "retry": "Thử lại",
+    "rights": "Mobile Programing Club. Bảo lưu mọi quyền."
+  },
   "login": {
     "heading": "Đăng nhập",
     "headingClient": "Đăng nhập vào {{client}}",
@@ -19,15 +36,105 @@
     "sideLabel": "✨ Slogan",
     "sideTitle": "Where there's a bug,<1/>there's <2>MPC</2>!",
     "sideSubtitle": "Khoa Công nghệ Thông tin — ĐH Mở TP.HCM",
-    "errors": { "INVALID_OTP": "Mã không đúng hoặc đã hết hạn.", "TOO_MANY_ATTEMPTS": "Nhập sai quá nhiều lần, hãy yêu cầu mã mới.", "BANNED_USER": "Tài khoản đã bị khoá.", "generic": "Có lỗi xảy ra, vui lòng thử lại." }
+    "errors": {
+      "INVALID_OTP": "Mã không đúng hoặc đã hết hạn.",
+      "TOO_MANY_ATTEMPTS": "Nhập sai quá nhiều lần, hãy yêu cầu mã mới.",
+      "BANNED_USER": "Tài khoản đã bị khoá.",
+      "generic": "Có lỗi xảy ra, vui lòng thử lại.",
+      "NOT_A_MEMBER": "Email này chưa là thành viên đang hoạt động của CLB. Hãy liên hệ BCN để được mời trên Portal.",
+      "EMAIL_DOMAIN_NOT_ALLOWED": "Email này không thuộc tên miền được phép."
+    }
   },
-  "consent": { "title": "Cho phép truy cập", "body": "<1>{{client}}</1> muốn truy cập tài khoản của bạn với các quyền:", "allow": "Cho phép", "deny": "Từ chối", "as": "Đăng nhập với {{email}}", "scopes": { "openid": "Xác định bạn là ai", "profile": "Tên và ảnh đại diện", "email": "Địa chỉ email", "offline_access": "Duy trì đăng nhập khi bạn không dùng ứng dụng" } },
-  "errorPage": { "title": "Đã có lỗi", "unknown": "Yêu cầu không hợp lệ hoặc đã hết hạn. Hãy thử lại từ ứng dụng của bạn.", "codes": { "banned": "Tài khoản của bạn đã bị khoá.", "access_denied": "Bạn đã từ chối cấp quyền.", "EMAIL_DOMAIN_NOT_ALLOWED": "Email này không thuộc tên miền được phép.", "invalid_client": "Ứng dụng không hợp lệ.", "invalid_request": "Yêu cầu không hợp lệ." } },
+  "consent": {
+    "title": "Cho phép truy cập",
+    "body": "<1>{{client}}</1> muốn truy cập tài khoản của bạn với các quyền:",
+    "allow": "Cho phép",
+    "deny": "Từ chối",
+    "as": "Đăng nhập với {{email}}",
+    "scopes": {
+      "openid": "Xác định bạn là ai",
+      "profile": "Tên và ảnh đại diện",
+      "email": "Địa chỉ email",
+      "offline_access": "Duy trì đăng nhập khi bạn không dùng ứng dụng"
+    }
+  },
+  "errorPage": {
+    "title": "Đã có lỗi",
+    "unknown": "Yêu cầu không hợp lệ hoặc đã hết hạn. Hãy thử lại từ ứng dụng của bạn.",
+    "codes": {
+      "banned": "Tài khoản của bạn đã bị khoá.",
+      "access_denied": "Bạn đã từ chối cấp quyền.",
+      "EMAIL_DOMAIN_NOT_ALLOWED": "Email này không thuộc tên miền được phép.",
+      "invalid_client": "Ứng dụng không hợp lệ.",
+      "invalid_request": "Yêu cầu không hợp lệ.",
+      "NOT_A_MEMBER": "Email này chưa là thành viên đang hoạt động của CLB. Hãy liên hệ BCN để được mời trên Portal."
+    }
+  },
   "admin": {
-    "title": "MPC SSO", "forbidden": "Bạn không có quyền quản trị.", "signedInAs": "Đăng nhập với",
-    "nav": { "clients": "Ứng dụng (OIDC)", "users": "Người dùng", "events": "Lịch sử đăng nhập" },
-    "clients": { "title": "Ứng dụng OIDC", "add": "Thêm ứng dụng", "name": "Tên ứng dụng", "uris": "Redirect URI", "urisHint": "Mỗi dòng một URI", "skipConsent": "Bỏ qua màn hình cho phép (ứng dụng nội bộ)", "scope": "Scope", "created": "Đã tạo ứng dụng", "secretOnce": "Hãy lưu client_secret ngay — sẽ không hiển thị lại.", "confirmDelete": "Xoá ứng dụng \"{{name}}\"? Mọi token của ứng dụng sẽ mất hiệu lực.", "firstParty": "Nội bộ", "thirdParty": "Bên ngoài", "id": "Client ID", "issuer": "Issuer", "disabled": "Đã tắt" },
-    "users": { "title": "Người dùng", "role": "Quyền", "status": "Trạng thái", "joined": "Tham gia", "active": "Hoạt động", "banned": "Đã khoá", "ban": "Khoá", "unban": "Mở khoá", "banReason": "Lý do (tuỳ chọn)", "confirmBan": "Khoá {{email}}? Mọi phiên và token sẽ bị thu hồi.", "verified": "Đã xác minh", "unverified": "Chưa xác minh", "total": "{{n}} người dùng" },
-    "events": { "title": "Lịch sử đăng nhập", "time": "Thời gian", "user": "Người dùng", "method": "Phương thức", "ip": "IP", "result": "Kết quả" }
+    "title": "MPC SSO",
+    "forbidden": "Bạn không có quyền quản trị.",
+    "signedInAs": "Đăng nhập với",
+    "nav": {
+      "clients": "Ứng dụng (OIDC)",
+      "users": "Người dùng",
+      "events": "Lịch sử đăng nhập",
+      "sync": "Đồng bộ Portal"
+    },
+    "clients": {
+      "title": "Ứng dụng OIDC",
+      "add": "Thêm ứng dụng",
+      "name": "Tên ứng dụng",
+      "uris": "Redirect URI",
+      "urisHint": "Mỗi dòng một URI",
+      "skipConsent": "Bỏ qua màn hình cho phép (ứng dụng nội bộ)",
+      "scope": "Scope",
+      "created": "Đã tạo ứng dụng",
+      "secretOnce": "Hãy lưu client_secret ngay — sẽ không hiển thị lại.",
+      "confirmDelete": "Xoá ứng dụng \"{{name}}\"? Mọi token của ứng dụng sẽ mất hiệu lực.",
+      "firstParty": "Nội bộ",
+      "thirdParty": "Bên ngoài",
+      "id": "Client ID",
+      "issuer": "Issuer",
+      "disabled": "Đã tắt"
+    },
+    "users": {
+      "title": "Người dùng",
+      "role": "Quyền",
+      "status": "Trạng thái",
+      "joined": "Tham gia",
+      "active": "Hoạt động",
+      "banned": "Đã khoá",
+      "ban": "Khoá",
+      "unban": "Mở khoá",
+      "banReason": "Lý do (tuỳ chọn)",
+      "confirmBan": "Khoá {{email}}? Mọi phiên và token sẽ bị thu hồi.",
+      "verified": "Đã xác minh",
+      "unverified": "Chưa xác minh",
+      "total": "{{n}} người dùng"
+    },
+    "events": {
+      "title": "Lịch sử đăng nhập",
+      "time": "Thời gian",
+      "user": "Người dùng",
+      "method": "Phương thức",
+      "ip": "IP",
+      "result": "Kết quả"
+    },
+    "sync": {
+      "title": "Đồng bộ thành viên từ Portal",
+      "desc": "SSO chỉ cho phép thành viên đang hoạt động hoặc tạm dừng (active, paused) đăng nhập. Danh sách được đồng bộ mỗi giờ và khi Portal gửi webhook.",
+      "now": "Đồng bộ ngay",
+      "running": "Đang đồng bộ…",
+      "members": "Thành viên đã đồng bộ",
+      "allowed": "Được đăng nhập",
+      "lastRun": "Lần chạy gần nhất",
+      "lastFull": "Đồng bộ toàn bộ gần nhất",
+      "source": "Nguồn",
+      "error": "Lỗi gần nhất",
+      "never": "Chưa từng",
+      "empty": "Danh sách đang trống: chỉ admin (ADMIN_EMAILS) đăng nhập được cho đến khi đồng bộ thành công.",
+      "stale": "Dữ liệu đồng bộ đã cũ hơn 24 giờ, kiểm tra kết nối với Portal.",
+      "ok": "Đã đồng bộ {{n}} thành viên"
+    }
   }
 }

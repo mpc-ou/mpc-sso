@@ -1,4 +1,4 @@
-import { History, KeySquare, LogOut, Users } from 'lucide-react';
+import { History, KeySquare, LogOut, RefreshCw, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet } from 'react-router-dom';
@@ -14,6 +14,7 @@ const nav = [
   { to: '/admin/clients', key: 'clients', icon: KeySquare },
   { to: '/admin/users', key: 'users', icon: Users },
   { to: '/admin/events', key: 'events', icon: History },
+  { to: '/admin/sync', key: 'sync', icon: RefreshCw },
 ] as const;
 
 export default function AdminLayout() {

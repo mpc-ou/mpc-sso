@@ -7,6 +7,7 @@ import * as a from '../../db/auth-schema';
 import { loginEvents } from '../../db/schema';
 import type { Bindings } from '../../env';
 import { requireAdmin } from '../../middleware/admin';
+import { getSyncState, syncFromPortal } from '../../services/portal';
 
 export const admin = new Hono<{ Bindings: Bindings; Variables: { adminEmail: string } }>();
 admin.use('*', requireAdmin);
@@ -99,4 +100,17 @@ admin.delete('/clients/:clientId', async (c) => {
   const db = createDb(c.env);
   await db.delete(a.oauthClient).where(eq(a.oauthClient.clientId, c.req.param('clientId')));
   return c.json({ ok: true });
+});
+
+// ── Đồng bộ thành viên từ Portal ───────────────────────────────────────
+admin.get('/sync', async (c) => c.json(await getSyncState(createDb(c.env))));
+
+admin.post('/sync', async (c) => {
+  const db = createDb(c.env);
+  try {
+    const r = await syncFromPortal(c.env, db, 'full', 'admin');
+    return c.json({ ok: true, ...r, state: await getSyncState(db) });
+  } catch (e: any) {
+    return c.json({ error: 'sync_failed', message: String(e.message ?? e) }, 502);
+  }
 });

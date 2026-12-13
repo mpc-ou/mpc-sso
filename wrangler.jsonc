@@ -30,7 +30,11 @@
 			"migrations_dir": "drizzle"
 		}
 	],
+	"triggers": {
+		"crons": ["0 * * * *", "30 3 * * *"]
+	},
 	"vars": {
+		"PORTAL_URL": "https://portal.mpclub.dev",
 		"BETTER_AUTH_URL": "https://auth.mpclub.dev",
 		"MAIL_FROM": "MPC SSO <no-reply@mpclub.dev>",
 		"ADMIN_EMAILS": "it.mpclub@ou.edu.vn,dev.mpclub@gmail.com,trieukon1011@gmail.com",
