@@ -11,6 +11,8 @@ import { list, type Bindings } from './env';
 import { sendMail } from './services/mailer';
 import { isEmailAllowed } from './services/portal';
 
+const FRESH_LOGIN_MS = 2 * 60 * 1000;
+
 export const ISSUER_PATH = '/api/auth';
 
 export function createDb(env: Bindings) {
@@ -87,6 +89,12 @@ export function createAuth(env: Bindings) {
         scopes: ['openid', 'profile', 'email', 'offline_access'],
         requireOpenId: true,
         allowPublicClientPrelogin: true,
+        // Đã có phiên SSO sẵn (vd. Portal logout rồi đăng nhập lại) → hỏi "Tiếp tục với tài khoản này?".
+        // Phiên vừa tạo (< 2 phút, tức vừa đăng nhập ở bước trước của chính luồng này) thì không hỏi lại.
+        selectAccount: {
+          page: '/select-account',
+          shouldRedirect: ({ session }) => Date.now() - new Date(session.createdAt).getTime() > FRESH_LOGIN_MS,
+        },
         allowInsecureRedirectUri: (url) => url.hostname === 'localhost' || url.hostname === '127.0.0.1',
         customIdTokenClaims: ({ user }) => ({ email: user.email, email_verified: user.emailVerified }),
       }),

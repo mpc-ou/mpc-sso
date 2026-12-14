@@ -155,5 +155,12 @@
       "email-otp": "Email code",
       "other": "Other"
     }
+  },
+  "selectAccount": {
+    "title": "Continue with this account?",
+    "toApp": "to sign in to {{client}}",
+    "hint": "You are already signed in to SSO. Choose <0>another account</0> if this is not you.",
+    "continue": "Continue",
+    "other": "Use another account"
   }
 }

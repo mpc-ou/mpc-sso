@@ -155,5 +155,12 @@
       "email-otp": "Mã qua email",
       "other": "Khác"
     }
+  },
+  "selectAccount": {
+    "title": "Tiếp tục với tài khoản này?",
+    "toApp": "để đăng nhập vào {{client}}",
+    "hint": "Bạn đang đăng nhập sẵn trên SSO. Chọn <0>dùng tài khoản khác</0> nếu đây không phải bạn.",
+    "continue": "Tiếp tục",
+    "other": "Dùng tài khoản khác"
   }
 }
