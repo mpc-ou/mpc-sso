@@ -23,7 +23,7 @@ export default function AdminLayout() {
   const [forbidden, setForbidden] = useState(false);
 
   useEffect(() => {
-    api('/api/admin/me').then(setMe).catch((e) => (e.status === 401 ? (location.href = '/login') : setForbidden(true)));
+    api('/api/admin/me').then(setMe).catch((e) => (location.href = e.status === 401 ? '/login' : '/me'));
   }, []);
 
   const logout = async () => { await post('/api/auth/sign-out'); location.href = '/login'; };

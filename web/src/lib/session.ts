@@ -9,8 +9,8 @@ export function useSession() {
   return user;
 }
 
-/** Sau khi đăng nhập: nếu đến từ OIDC authorize (query đã ký) thì quay lại authorize. */
+/** Sau khi đăng nhập: đến từ OIDC authorize (query đã ký) → quay lại authorize; ngược lại → trang cá nhân /me. */
 export function resumeAfterLogin() {
   const q = location.search;
-  location.href = q.includes('sig=') ? `/api/auth/oauth2/authorize${q}` : '/admin';
+  location.href = q.includes('sig=') ? `/api/auth/oauth2/authorize${q}` : '/me';
 }

@@ -43,7 +43,8 @@
       "generic": "Có lỗi xảy ra, vui lòng thử lại.",
       "NOT_A_MEMBER": "Email này chưa là thành viên đang hoạt động của CLB. Hãy liên hệ BCN để được mời trên Portal.",
       "EMAIL_DOMAIN_NOT_ALLOWED": "Email này không thuộc tên miền được phép."
-    }
+    },
+    "redirecting": "Đang chuyển hướng, vui lòng chờ…"
   },
   "consent": {
     "title": "Cho phép truy cập",
@@ -135,6 +136,24 @@
       "empty": "Danh sách đang trống: chỉ admin (ADMIN_EMAILS) đăng nhập được cho đến khi đồng bộ thành công.",
       "stale": "Dữ liệu đồng bộ đã cũ hơn 24 giờ, kiểm tra kết nối với Portal.",
       "ok": "Đã đồng bộ {{n}} thành viên"
+    }
+  },
+  "me": {
+    "verified": "Đã xác minh email",
+    "admin": "Quản trị viên",
+    "goAdmin": "Vào trang quản trị",
+    "lastLogins": "Đăng nhập gần đây",
+    "devices": "Thiết bị đang đăng nhập",
+    "thisDevice": "Thiết bị này",
+    "active": "hoạt động",
+    "platforms": "Nền tảng đã dùng",
+    "signInMethods": "Cách đăng nhập",
+    "apps": "Ứng dụng đã đăng nhập",
+    "noApps": "Chưa đăng nhập vào ứng dụng nào.",
+    "methods": {
+      "google": "Google",
+      "email-otp": "Mã qua email",
+      "other": "Khác"
     }
   }
 }

@@ -4,6 +4,7 @@ import { createAuth, ISSUER_PATH } from './auth';
 import type { Bindings } from './env';
 import { createDb } from './auth';
 import { admin } from './routes/admin';
+import { me } from './routes/me';
 import { webhook } from './routes/webhook';
 import { isEmailAllowed, syncFromPortal } from './services/portal';
 
@@ -24,6 +25,7 @@ app.post(`${ISSUER_PATH}/email-otp/send-verification-otp`, async (c, next) => {
 });
 
 app.route('/api/admin', admin);
+app.route('/api/me', me);
 app.route('/api/portal/webhook', webhook);
 
 // OIDC discovery: issuer = BETTER_AUTH_URL + ISSUER_PATH (phải khớp SSO_ISSUER bên Portal).

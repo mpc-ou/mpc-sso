@@ -7,12 +7,14 @@ import UsersPage from './pages/admin/UsersPage';
 import ConsentPage from './pages/ConsentPage';
 import ErrorPage from './pages/ErrorPage';
 import LoginPage from './pages/LoginPage';
+import MePage from './pages/MePage';
 
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/me" element={<MePage />} />
         <Route path="/consent" element={<ConsentPage />} />
         <Route path="/error" element={<ErrorPage />} />
         <Route path="/admin" element={<AdminLayout />}>

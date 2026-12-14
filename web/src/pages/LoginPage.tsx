@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { api, post } from '@/lib/api';
+import { RedirectOverlay } from '@/components/RedirectOverlay';
 import { resumeAfterLogin } from '@/lib/session';
 
 const submitCls = 'w-full bg-linear-to-r from-brand-500 to-orange-500 text-slate-950 hover:brightness-105';
@@ -21,9 +22,12 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [cooldown, setCooldown] = useState(0);
+  // Quay lại từ Google đã có session → đang chuyển hướng: che form bằng lớp phủ thay vì nháy trang đăng nhập.
+  const [redirecting, setRedirecting] = useState(true);
+  const go = () => { setRedirecting(true); resumeAfterLogin(); };
 
   useEffect(() => {
-    api('/api/auth/get-session').then((s) => s?.user && resumeAfterLogin()).catch(() => {});
+    api('/api/auth/get-session').then((s) => (s?.user ? go() : setRedirecting(false))).catch(() => setRedirecting(false));
     const id = params.get('client_id');
     if (id) post('/api/auth/oauth2/public-client-prelogin', { client_id: id, oauth_query: location.search.slice(1) }).then((c) => setClient(c.client_name ?? c.name)).catch(() => {});
   }, []);
@@ -43,11 +47,13 @@ export default function LoginPage() {
   };
   const verify = async (e: FormEvent) => {
     e.preventDefault(); setErr(''); setBusy(true);
-    try { await post('/api/auth/sign-in/email-otp', { email, otp }); resumeAfterLogin(); }
+    try { await post('/api/auth/sign-in/email-otp', { email, otp }); go(); }
     catch (x) { fail(x); setBusy(false); }
   };
 
   return (
+    <>
+    {redirecting && <RedirectOverlay />}
     <AuthShell title={client ? t('login.headingClient', { client }) : t('login.heading')} subtitle={t('login.subtitle')}>
       {err && <Alert>{err}</Alert>}
       <Button type="button" variant="outline" onClick={google} className="w-full gap-2 border-slate-700 bg-slate-950 py-5 text-white hover:bg-slate-800 hover:text-white">
@@ -87,5 +93,6 @@ export default function LoginPage() {
         </form>
       )}
     </AuthShell>
+    </>
   );
 }

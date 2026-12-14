@@ -43,7 +43,8 @@
       "generic": "Something went wrong, please try again.",
       "NOT_A_MEMBER": "This email is not an active club member. Ask the board to invite you on the Portal.",
       "EMAIL_DOMAIN_NOT_ALLOWED": "This email domain is not allowed."
-    }
+    },
+    "redirecting": "Redirecting, please wait…"
   },
   "consent": {
     "title": "Authorize access",
@@ -135,6 +136,24 @@
       "empty": "The list is empty: only admins (ADMIN_EMAILS) can sign in until a sync succeeds.",
       "stale": "Synced data is older than 24 hours, check the connection to Portal.",
       "ok": "Synced {{n}} members"
+    }
+  },
+  "me": {
+    "verified": "Email verified",
+    "admin": "Administrator",
+    "goAdmin": "Open admin",
+    "lastLogins": "Recent sign-ins",
+    "devices": "Signed-in devices",
+    "thisDevice": "This device",
+    "active": "active",
+    "platforms": "Platforms used",
+    "signInMethods": "Sign-in methods",
+    "apps": "Apps signed in to",
+    "noApps": "Not signed in to any app yet.",
+    "methods": {
+      "google": "Google",
+      "email-otp": "Email code",
+      "other": "Other"
     }
   }
 }

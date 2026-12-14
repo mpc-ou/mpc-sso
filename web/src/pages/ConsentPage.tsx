@@ -4,6 +4,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { Alert, AuthShell } from '@/components/AuthShell';
 import { Button } from '@/components/ui/button';
 import { api, post } from '@/lib/api';
+import { RedirectOverlay } from '@/components/RedirectOverlay';
 import { useSession } from '@/lib/session';
 
 export default function ConsentPage() {
@@ -12,6 +13,7 @@ export default function ConsentPage() {
   const p = new URLSearchParams(location.search);
   const [client, setClient] = useState(p.get('client_id') ?? '');
   const [busy, setBusy] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
   const [err, setErr] = useState('');
   const scopes = (p.get('scope') ?? '').split(' ').filter(Boolean);
 
@@ -23,11 +25,13 @@ export default function ConsentPage() {
 
   const respond = async (accept: boolean) => {
     setBusy(true); setErr('');
-    try { const r = await post('/api/auth/oauth2/consent', { accept, oauth_query: location.search.slice(1) }); location.href = r.url ?? r.redirect_uri; }
+    try { const r = await post('/api/auth/oauth2/consent', { accept, oauth_query: location.search.slice(1) }); setRedirecting(true); location.href = r.url ?? r.redirect_uri; }
     catch (e: any) { setErr(e.message); setBusy(false); }
   };
 
   return (
+    <>
+    {redirecting && <RedirectOverlay />}
     <AuthShell title={t('consent.title')} subtitle={user ? t('consent.as', { email: user.email }) : undefined}>
       {err && <Alert>{err}</Alert>}
       <p className="mb-4 text-sm text-slate-300">
@@ -45,5 +49,6 @@ export default function ConsentPage() {
         <Button disabled={busy} onClick={() => respond(true)} className="bg-linear-to-r from-brand-500 to-orange-500 text-slate-950 hover:brightness-105">{t('consent.allow')}</Button>
       </div>
     </AuthShell>
+    </>
   );
 }
