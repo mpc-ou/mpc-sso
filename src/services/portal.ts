@@ -1,15 +1,12 @@
-import { and, eq, inArray, notInArray, sql } from 'drizzle-orm';
+import { eq, inArray, sql } from 'drizzle-orm';
 import type { DrizzleD1Database } from 'drizzle-orm/d1';
 import { memberAllowlist, syncState } from '../db/schema';
 import { list, type Bindings } from '../env';
 
 type Db = DrizzleD1Database<any>;
 
-/** Chỉ các trạng thái này được đăng nhập. `paused` = tạm dừng hoạt động, vẫn là thành viên. */
-export const LOGIN_STATUSES = ['active', 'paused'] as const;
-
-export const canLogin = (m: { status: string; accountDisabled: boolean }) =>
-  (LOGIN_STATUSES as readonly string[]).includes(m.status) && !m.accountDisabled;
+/** Mọi thành viên trong Portal đều được đăng nhập trừ khi bị vô hiệu hoá tài khoản (`accountDisabled`). */
+export const canLogin = (m: { status?: string; accountDisabled: boolean }) => !m.accountDisabled;
 
 /** Phần MemberSnapshot của Portal mà SSO dùng (docs/sso-application-api.md §2.2). */
 export interface PortalMember {
@@ -48,7 +45,7 @@ export async function getSyncState(db: Db) {
   const rows = await db.select().from(syncState);
   const s = Object.fromEntries(rows.map((r) => [r.key, r.value]));
   const [{ n }] = await db.select({ n: sql<number>`count(*)` }).from(memberAllowlist);
-  const [{ a }] = await db.select({ a: sql<number>`count(*)` }).from(memberAllowlist).where(and(inArray(memberAllowlist.status, [...LOGIN_STATUSES]), eq(memberAllowlist.accountDisabled, false)));
+  const [{ a }] = await db.select({ a: sql<number>`count(*)` }).from(memberAllowlist).where(eq(memberAllowlist.accountDisabled, false));
   return { ...s, members: n, allowed: a };
 }
 
@@ -94,7 +91,7 @@ export async function upsertMembers(db: Db, members: PortalMember[]) {
 export async function revokeIneligible(env: Bindings, db: Db) {
   const admins = list(env.ADMIN_EMAILS);
   const notAdmin = admins.length ? sql`AND lower(u.email) NOT IN (${sql.join(admins.map((a) => sql`${a}`), sql`, `)})` : sql``;
-  const bad = sql`(SELECT u.id FROM user u WHERE NOT EXISTS (SELECT 1 FROM member_allowlist m WHERE m.email = lower(u.email) AND m.status IN ('active','paused') AND m.account_disabled = 0) ${notAdmin})`;
+  const bad = sql`(SELECT u.id FROM user u WHERE NOT EXISTS (SELECT 1 FROM member_allowlist m WHERE m.email = lower(u.email) AND m.account_disabled = 0) ${notAdmin})`;
   for (const table of ['session', 'oauth_access_token', 'oauth_refresh_token']) {
     await db.run(sql`DELETE FROM ${sql.raw(table)} WHERE user_id IN ${bad}`);
   }

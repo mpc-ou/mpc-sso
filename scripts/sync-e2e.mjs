@@ -22,8 +22,8 @@ const hasSession = async (cookie) => !!(await (await fetch(`${base}/api/auth/get
 const sign = (body) => { const t = Math.floor(Date.now() / 1000); return `t=${t},v1=${createHmac('sha256', 'whsec_test').update(`${t}.${body}`).digest('hex')}`; };
 const hook = (evt, sig) => fetch(`${base}/api/portal/webhook`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Portal-Signature': sig ?? sign(JSON.stringify(evt)) }, body: JSON.stringify(evt) });
 
-const T = '2026-12-01T00:00:00.000Z', M = (id, email, status) => ({ id, email, status, accountDisabled: false, updatedAt: T });
-await mock({ down: false, members: [M('m1', 'active@example.com', 'active'), M('m2', 'paused@example.com', 'paused'), M('m3', 'candidate@example.com', 'candidate'), M('m4', 'left@example.com', 'left')] });
+const T = '2026-12-01T00:00:00.000Z', M = (id, email, status, accountDisabled = false) => ({ id, email, status, accountDisabled, updatedAt: T });
+await mock({ down: false, members: [M('m1', 'active@example.com', 'active'), M('m2', 'paused@example.com', 'paused'), M('m3', 'alumni@example.com', 'alumni'), M('m4', 'disabled@example.com', 'active', true)] });
 
 console.log('1. Allowlist trống → chặn, trừ admin');
 let r = await login('active@example.com');
@@ -35,24 +35,25 @@ const adminCookie = r.cookie;
 console.log('2. Đồng bộ từ Portal');
 let s = await fetch(`${base}/api/admin/sync`, { method: 'POST', headers: { ...H, Cookie: adminCookie } });
 let j = await s.json(); ok('sync ok, lấy 4 thành viên', s.status === 200 && j.fetched === 4, JSON.stringify(j));
-ok('2 người được đăng nhập (active, paused)', j.state?.allowed === 2, JSON.stringify(j.state));
+ok('3 người được đăng nhập (accountDisabled = false)', j.state?.allowed === 3, JSON.stringify(j.state));
 
-console.log('3. Cổng theo trạng thái');
+console.log('3. Cổng theo accountDisabled');
 const act = await login('active@example.com'); ok('active → vào được', act.step === 'verify' && act.status === 200, JSON.stringify(act));
 const pau = await login('paused@example.com'); ok('paused → vào được', pau.step === 'verify' && pau.status === 200, JSON.stringify(pau));
-for (const e of ['candidate@example.com', 'left@example.com', 'stranger@example.com']) {
+const alu = await login('alumni@example.com'); ok('alumni → vào được', alu.step === 'verify' && alu.status === 200, JSON.stringify(alu));
+for (const e of ['disabled@example.com', 'stranger@example.com']) {
   const x = await login(e); ok(`${e} bị chặn`, x.step === 'send' && x.status === 403 && x.body?.code === 'NOT_A_MEMBER', JSON.stringify(x));
 }
 
 console.log('4. Webhook');
-const evt = { id: 'd1', type: 'member.updated', data: { reason: 'x', member: { id: 'm1', email: 'active@example.com', status: 'left', accountDisabled: false, updatedAt: '2026-12-10T00:00:00.000Z' } } };
+const evt = { id: 'd1', type: 'member.updated', data: { reason: 'x', member: { id: 'm1', email: 'active@example.com', status: 'active', accountDisabled: true, updatedAt: '2026-12-10T00:00:00.000Z' } } };
 ok('chữ ký sai → 401', (await hook(evt, 't=1,v1=' + '0'.repeat(64))).status === 401);
 ok('thiếu chữ ký → 401', (await hook(evt, '')).status === 401);
 ok('active còn session trước webhook', await hasSession(act.cookie));
 ok('webhook hợp lệ → 200', (await hook(evt)).status === 200);
 ok('session bị thu hồi sau khi bị đuổi', !(await hasSession(act.cookie)));
 const again = await login('active@example.com'); ok('không đăng nhập lại được', again.status === 403, JSON.stringify(again));
-const stale = { ...evt, data: { ...evt.data, member: { ...evt.data.member, status: 'active', updatedAt: '2026-12-05T00:00:00.000Z' } } };
+const stale = { ...evt, data: { ...evt.data, member: { ...evt.data.member, accountDisabled: false, updatedAt: '2026-12-05T00:00:00.000Z' } } };
 await hook(stale); const still = await login('active@example.com'); ok('webhook cũ hơn không ghi đè bản mới', still.status === 403);
 ok('ping → 200', (await hook({ id: 'p', type: 'ping' })).status === 200);
 ok('directory.changed → 202', (await hook({ id: 'c', type: 'directory.changed', data: {} })).status === 202);

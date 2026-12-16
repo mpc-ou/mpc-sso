@@ -25,7 +25,7 @@ Issuer OIDC: `${BETTER_AUTH_URL}/api/auth` — báo bên Portal đặt `SSO_ISSU
 Đổi plugin/cấu hình better-auth → `pnpm auth:generate && pnpm db:generate`.
 
 ## Đồng bộ thành viên từ Portal
-SSO chỉ cho **active / paused** đăng nhập (admin trong `ADMIN_EMAILS` luôn được). Danh sách lấy từ Portal:
+SSO cho phép mọi thành viên từ Portal đăng nhập trừ tài khoản bị vô hiệu hoá (`accountDisabled = true`) (admin trong `ADMIN_EMAILS` luôn được). Danh sách lấy từ Portal:
 - Cron mỗi giờ (tăng dần) + 03:30 UTC (toàn bộ); webhook `POST /api/portal/webhook`; nút "Đồng bộ ngay" ở Admin → Đồng bộ Portal.
 - Portal sập → dùng bản đồng bộ gần nhất. Danh sách trống (chưa đồng bộ lần nào) → chỉ admin đăng nhập được.
 ```

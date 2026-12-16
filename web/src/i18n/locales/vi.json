@@ -41,7 +41,7 @@
       "TOO_MANY_ATTEMPTS": "Nhập sai quá nhiều lần, hãy yêu cầu mã mới.",
       "BANNED_USER": "Tài khoản đã bị khoá.",
       "generic": "Có lỗi xảy ra, vui lòng thử lại.",
-      "NOT_A_MEMBER": "Email này chưa là thành viên đang hoạt động của CLB. Hãy liên hệ BCN để được mời trên Portal.",
+      "NOT_A_MEMBER": "Email này chưa có trong danh sách thành viên CLB hoặc tài khoản đã bị vô hiệu hoá. Hãy liên hệ BCN để được hỗ trợ trên Portal.",
       "EMAIL_DOMAIN_NOT_ALLOWED": "Email này không thuộc tên miền được phép."
     },
     "redirecting": "Đang chuyển hướng, vui lòng chờ…"
@@ -68,7 +68,7 @@
       "EMAIL_DOMAIN_NOT_ALLOWED": "Email này không thuộc tên miền được phép.",
       "invalid_client": "Ứng dụng không hợp lệ.",
       "invalid_request": "Yêu cầu không hợp lệ.",
-      "NOT_A_MEMBER": "Email này chưa là thành viên đang hoạt động của CLB. Hãy liên hệ BCN để được mời trên Portal."
+      "NOT_A_MEMBER": "Email này chưa có trong danh sách thành viên CLB hoặc tài khoản đã bị vô hiệu hoá. Hãy liên hệ BCN để được hỗ trợ trên Portal."
     }
   },
   "admin": {
@@ -123,7 +123,7 @@
     },
     "sync": {
       "title": "Đồng bộ thành viên từ Portal",
-      "desc": "SSO chỉ cho phép thành viên đang hoạt động hoặc tạm dừng (active, paused) đăng nhập. Danh sách được đồng bộ mỗi giờ và khi Portal gửi webhook.",
+      "desc": "SSO cho phép tất cả thành viên từ Portal đăng nhập trừ các tài khoản bị vô hiệu hoá. Danh sách được đồng bộ mỗi giờ và khi Portal gửi webhook.",
       "now": "Đồng bộ ngay",
       "running": "Đang đồng bộ…",
       "members": "Thành viên đã đồng bộ",

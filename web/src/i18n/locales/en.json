@@ -41,7 +41,7 @@
       "TOO_MANY_ATTEMPTS": "Too many attempts, request a new code.",
       "BANNED_USER": "This account is suspended.",
       "generic": "Something went wrong, please try again.",
-      "NOT_A_MEMBER": "This email is not an active club member. Ask the board to invite you on the Portal.",
+      "NOT_A_MEMBER": "This email is not a club member or has been disabled. Ask the board for help on the Portal.",
       "EMAIL_DOMAIN_NOT_ALLOWED": "This email domain is not allowed."
     },
     "redirecting": "Redirecting, please wait…"
@@ -68,7 +68,7 @@
       "EMAIL_DOMAIN_NOT_ALLOWED": "This email domain is not allowed.",
       "invalid_client": "Invalid application.",
       "invalid_request": "Invalid request.",
-      "NOT_A_MEMBER": "This email is not an active club member. Ask the board to invite you on the Portal."
+      "NOT_A_MEMBER": "This email is not a club member or has been disabled. Ask the board for help on the Portal."
     }
   },
   "admin": {
@@ -123,7 +123,7 @@
     },
     "sync": {
       "title": "Member sync from Portal",
-      "desc": "SSO only lets active or paused members sign in. The list syncs hourly and whenever Portal sends a webhook.",
+      "desc": "SSO lets any synced Portal member sign in unless their account is disabled. The list syncs hourly and whenever Portal sends a webhook.",
       "now": "Sync now",
       "running": "Syncing…",
       "members": "Members synced",

@@ -6,9 +6,10 @@ const sign = (secret: string, body: string, t: number) => `t=${t},v1=${createHma
 const now = 1_800_000_000;
 
 describe('canLogin', () => {
-  it.each([['active', true], ['paused', true], ['candidate', false], ['invited', false], ['alumni', false], ['left', false]])('%s → %s', (status, ok) =>
-    expect(canLogin({ status, accountDisabled: false })).toBe(ok));
-  it('tài khoản bị vô hiệu thì chặn dù active', () => expect(canLogin({ status: 'active', accountDisabled: true })).toBe(false));
+  it.each(['active', 'paused', 'candidate', 'invited', 'alumni', 'inactive', 'left', 'pending'])('%s (chưa bị vô hiệu) → true', (status) =>
+    expect(canLogin({ status, accountDisabled: false })).toBe(true));
+  it.each(['active', 'alumni', 'left'])('%s (bị vô hiệu) → false', (status) =>
+    expect(canLogin({ status, accountDisabled: true })).toBe(false));
 });
 
 describe('verifySignature', () => {

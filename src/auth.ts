@@ -26,7 +26,7 @@ export function createAuth(env: Bindings) {
   const admins = list(env.ADMIN_EMAILS);
   const baseURL = env.BETTER_AUTH_URL.replace(/\/$/, '');
 
-  /** Chỉ thành viên Portal (active/paused) hoặc admin mới được đăng nhập. */
+  /** Chỉ thành viên Portal (không bị vô hiệu hoá tài khoản) hoặc admin mới được đăng nhập. */
   const assertMember = async (email: string) => {
     if (!(await isEmailAllowed(env, db, email))) throw new APIError('FORBIDDEN', { message: 'NOT_A_MEMBER', code: 'NOT_A_MEMBER' });
   };
