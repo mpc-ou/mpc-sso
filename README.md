@@ -30,8 +30,9 @@ SSO cho phép mọi thành viên từ Portal đăng nhập trừ tài khoản b�
 - Portal sập → dùng bản đồng bộ gần nhất. Danh sách trống (chưa đồng bộ lần nào) → chỉ admin đăng nhập được.
 ```
 # var: PORTAL_URL trong wrangler.jsonc. Secret:
-pnpm exec wrangler secret put PORTAL_API_KEY          # khoá cpk_… quyền directory:read (Portal → Cài đặt → Ứng dụng & API)
+pnpm exec wrangler secret put PORTAL_CLIENT_ID        # Portal → Cài đặt → Ứng dụng & API, cột "Client ID" (ứng dụng có scope directory:read)
+pnpm exec wrangler secret put PORTAL_CLIENT_SECRET    # Client Secret (khoá cpk_…); mất thì bấm "Xoay Secret" ở Portal
 pnpm exec wrangler secret put PORTAL_WEBHOOK_SECRET   # whsec_… khi thêm webhook trỏ tới https://<sso>/api/portal/webhook
 ```
 Webhook đăng ký 3 sự kiện: `member.created`, `member.updated`, `directory.changed`.
-Thử local: `node scripts/mock-portal.mjs` rồi `node scripts/sync-e2e.mjs` (cần `pnpm dev`, và `.dev.vars` có `PORTAL_URL=http://localhost:9911`, `PORTAL_API_KEY=cpk_test`, `PORTAL_WEBHOOK_SECRET=whsec_test`, `BETTER_AUTH_URL=http://localhost:8787`).
+Thử local: `node scripts/mock-portal.mjs` rồi `node scripts/sync-e2e.mjs` (cần `pnpm dev`, và `.dev.vars` có `PORTAL_URL=http://localhost:9911`, `PORTAL_CLIENT_ID=client_test`, `PORTAL_CLIENT_SECRET=cpk_test`, `PORTAL_WEBHOOK_SECRET=whsec_test`, `BETTER_AUTH_URL=http://localhost:8787`).

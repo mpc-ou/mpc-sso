@@ -13,8 +13,10 @@ export interface Bindings {
   TRUSTED_ORIGINS: string;
   /** Gốc URL của Portal, vd https://portal.mpclub.dev */
   PORTAL_URL?: string;
-  /** Khoá `cpk_…` quyền directory:read (Portal → Cài đặt → Ứng dụng & API) */
-  PORTAL_API_KEY?: string;
+  /** Client ID của ứng dụng SSO ở Portal (Cài đặt → Ứng dụng & API, cột "Client ID") */
+  PORTAL_CLIENT_ID?: string;
+  /** Client Secret (khoá `cpk_…`) — đổi lấy access token qua /api/oauth/token */
+  PORTAL_CLIENT_SECRET?: string;
   /** Bí mật ký webhook `whsec_…` */
   PORTAL_WEBHOOK_SECRET?: string;
 }

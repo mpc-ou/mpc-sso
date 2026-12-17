@@ -49,13 +49,34 @@ export async function getSyncState(db: Db) {
   return { ...s, members: n, allowed: a };
 }
 
+// Access token của Portal (OAuth client_credentials, sống 1 giờ). Cache theo isolate; mất cache thì xin lại.
+let cachedToken: { token: string; exp: number; key: string } | null = null;
+
+async function portalToken(env: Bindings, force = false) {
+  const key = `${env.PORTAL_URL}|${env.PORTAL_CLIENT_ID}`;
+  if (!force && cachedToken && cachedToken.key === key && cachedToken.exp > Date.now() + 60_000) return cachedToken.token;
+  const res = await fetch(new URL('/api/oauth/token', env.PORTAL_URL), {
+    method: 'POST',
+    headers: {
+      Authorization: 'Basic ' + btoa(`${env.PORTAL_CLIENT_ID}:${env.PORTAL_CLIENT_SECRET}`),
+      'Content-Type': 'application/x-www-form-urlencoded',
+    },
+    body: new URLSearchParams({ grant_type: 'client_credentials', scope: 'directory:read' }),
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!res.ok) throw new Error(`Portal token ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  const j = (await res.json()) as { access_token: string; expires_in: number };
+  cachedToken = { token: j.access_token, exp: Date.now() + j.expires_in * 1000, key };
+  return cachedToken.token;
+}
+
 async function fetchPage(env: Bindings, params: Record<string, string>) {
   const url = new URL('/api/service/v1/members', env.PORTAL_URL);
   for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
-  const res = await fetch(url, {
-    headers: { Authorization: `Bearer ${env.PORTAL_API_KEY}`, Accept: 'application/json' },
-    signal: AbortSignal.timeout(15_000),
-  });
+  const call = async (force: boolean) =>
+    fetch(url, { headers: { Authorization: `Bearer ${await portalToken(env, force)}`, Accept: 'application/json' }, signal: AbortSignal.timeout(15_000) });
+  let res = await call(false);
+  if (res.status === 401) res = await call(true); // token hết hạn / bị thu hồi → xin token mới và thử lại một lần
   if (!res.ok) throw new Error(`Portal ${res.status}: ${(await res.text()).slice(0, 200)}`);
   return (await res.json()) as { items: PortalMember[]; nextCursor: string | null; syncedAt: string };
 }
@@ -107,7 +128,7 @@ export function syncFromPortal(env: Bindings, db: Db, mode: 'full' | 'incrementa
 
 async function doSync(env: Bindings, db: Db, requested: 'full' | 'incremental', source: string) {
   try {
-    if (!env.PORTAL_URL || !env.PORTAL_API_KEY) throw new Error('Chưa cấu hình PORTAL_URL / PORTAL_API_KEY');
+    if (!env.PORTAL_URL || !env.PORTAL_CLIENT_ID || !env.PORTAL_CLIENT_SECRET) throw new Error('Chưa cấu hình PORTAL_URL / PORTAL_CLIENT_ID / PORTAL_CLIENT_SECRET');
     const since = (await db.select().from(syncState).where(eq(syncState.key, 'last_synced_at')))[0]?.value;
     const mode = requested === 'incremental' && since ? 'incremental' : 'full';
 
