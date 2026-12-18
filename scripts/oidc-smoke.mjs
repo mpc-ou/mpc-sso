@@ -1,0 +1,20 @@
+// Smoke test OIDC (authorize → token PKCE). Dùng: node scripts/oidc-smoke.mjs <cookie-file>
+import { createHash, randomBytes } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+const base = process.env.SSO_URL ?? 'http://localhost:8787';
+const cookie = readFileSync(process.argv[2], 'utf8').split('\n').filter((l) => l.includes('session_token')).map((l) => l.split('\t').slice(-2).join('=')).join('; ');
+const j = { 'Content-Type': 'application/json', Origin: base, Cookie: cookie };
+const redirect = 'http://localhost:3000/cb';
+const c = await (await fetch(`${base}/api/admin/clients`, { method: 'POST', headers: j, body: JSON.stringify({ name: 'smoke', redirectUris: [redirect], skipConsent: true }) })).json();
+const verifier = randomBytes(32).toString('base64url');
+const challenge = createHash('sha256').update(verifier).digest('base64url');
+const q = new URLSearchParams({ response_type: 'code', client_id: c.client_id, redirect_uri: redirect, scope: 'openid email profile', state: 's', code_challenge: challenge, code_challenge_method: 'S256' });
+const a = await fetch(`${base}/api/auth/oauth2/authorize?${q}`, { headers: { Cookie: cookie }, redirect: 'manual' });
+console.log(a.status, cookie.slice(0,40)); const loc = a.headers.get('location') ?? (await a.json().catch(()=>({}))).url ?? JSON.stringify(await a.text().catch(()=>'')); console.log('authorize →', loc);
+const code = new URL(loc).searchParams.get('code');
+const t = await (await fetch(`${base}/api/auth/oauth2/token`, { method: 'POST', headers: { Authorization: 'Basic ' + Buffer.from(`${c.client_id}:${c.client_secret}`).toString('base64'), 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'authorization_code', code, redirect_uri: redirect, code_verifier: verifier }) })).json();
+const dec = (s) => JSON.parse(Buffer.from(s, 'base64url').toString());
+console.log('token keys', Object.keys(t));
+const [h, p] = t.id_token.split('.'); console.log(dec(h), dec(p));
+const u = await (await fetch(`${base}/api/auth/oauth2/userinfo`, { headers: { Authorization: `Bearer ${t.access_token}` } })).json(); console.log('userinfo', u);
+await fetch(`${base}/api/admin/clients/${c.client_id}`, { method: 'DELETE', headers: j });

@@ -1,88 +1,38 @@
-# MPClub SSO (Single Sign-On)
+# MPC SSO
 
-Hệ thống Single Sign-On (OIDC Provider) và quản lý Thành viên (User/Member), Ban (Department), Khách hàng (Client/OAuth Application) cho CLB Lập trình Thiết bị Di động (Mobile Programming Club - FIT - HCMOU).
+SSO mỏng (chỉ đăng nhập): Hono + better-auth (oauth-provider) + Drizzle trên Cloudflare Workers + D1 (gói free).
+Kế hoạch & quyết định: [MIGRATION_PLAN.md](MIGRATION_PLAN.md). Code cũ (NestJS) nằm trong `.backup/`.
 
----
-
-## 1. Công nghệ sử dụng
-
-- **Backend:** NestJS 11 + Prisma ORM + PostgreSQL / SQLite (Development) + Passport (Google OAuth)
-- **Frontend (Admin UI & Auth screens):** React + Vite + Base UI (Radix-like primitives) + Vanilla CSS (Custom design system)
-- **Cloudinary Integration:** Tải ảnh đại diện trực tiếp, tự động nén về kích cỡ **512x512 pixels** (smart cropping) và tự dọn dẹp ảnh cũ khi thay ảnh mới.
-- **CI/CD:** GitHub Actions tự động kiểm lỗi cú pháp (Lint), kiểu dữ liệu (TypeScript) và build thành phẩm trên mỗi thay đổi.
-
----
-
-## 2. Cài đặt và Chạy cục bộ
-
-### Bước 1: Cài đặt thư viện phụ thuộc
-```bash
+## Dev
+```
 pnpm install
+cp .dev.vars.example .dev.vars        # điền secret
+pnpm db:migrate:local
+pnpm build:web && pnpm dev            # http://localhost:8787  (UI dev: pnpm dev:web)
 ```
+Email OTP khi chưa có `RESEND_API_KEY` sẽ in mã ra log của `wrangler dev`.
 
-### Bước 2: Cấu hình môi trường
-Sao chép cấu hình mẫu từ `.env.example`:
-```bash
-cp .env.example .env
+## Deploy
 ```
-Cấu hình các tham số quan trọng trong `.env`:
-- `DATABASE_URL`: Đường dẫn kết nối database (PostgreSQL hoặc SQLite).
-- `JWT_PRIVATE_KEY` / `JWT_PUBLIC_KEY`: Tạo cặp khóa mã hóa bằng cách chạy lệnh `pnpm keys:generate`.
-- `CLOUDINARY_URL`: Cấu hình CDN tải ảnh đại diện lên Cloudinary (định dạng `cloudinary://API_KEY:API_SECRET@CLOUD_NAME`).
-- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`: Cần cấu hình để gửi email kích hoạt khôi phục mật khẩu.
-
-### Bước 3: Khởi tạo cơ sở dữ liệu
-```bash
-# Tạo cấu trúc bảng và Client
-pnpm prisma:migrate --name init
-# Nạp dữ liệu mẫu ban đầu (admin mặc định và phòng ban mẫu)
-pnpm prisma:seed
+wrangler d1 create mpc-sso            # điền database_id vào wrangler.jsonc
+wrangler secret put BETTER_AUTH_SECRET GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET RESEND_API_KEY
+pnpm release
 ```
+Issuer OIDC: `${BETTER_AUTH_URL}/api/auth` — báo bên Portal đặt `SSO_ISSUER` đúng giá trị này.
 
-### Bước 4: Khởi chạy môi trường phát triển (Development)
-Chạy song song cả NestJS Backend và React Frontend:
-```bash
-pnpm dev:full
+## DB
+`pnpm db:backup [--remote]` · `pnpm db:restore <dir> [--remote] [--force]` · `pnpm db:migrate-legacy --dry-run` · `pnpm db:verify`
+Đổi plugin/cấu hình better-auth → `pnpm auth:generate && pnpm db:generate`.
+
+## Đồng bộ thành viên từ Portal
+SSO cho phép mọi thành viên từ Portal đăng nhập trừ tài khoản bị vô hiệu hoá (`accountDisabled = true`) (admin trong `ADMIN_EMAILS` luôn được). Danh sách lấy từ Portal:
+- Cron mỗi giờ (tăng dần) + 03:30 UTC (toàn bộ); webhook `POST /api/portal/webhook`; nút "Đồng bộ ngay" ở Admin → Đồng bộ Portal.
+- Portal sập → dùng bản đồng bộ gần nhất. Danh sách trống (chưa đồng bộ lần nào) → chỉ admin đăng nhập được.
 ```
-- Server API chạy tại: `http://localhost:3000`
-
----
-
-## 3. Cấu trúc dự án
-
+# var: PORTAL_URL trong wrangler.jsonc. Secret:
+pnpm exec wrangler secret put PORTAL_CLIENT_ID        # Portal → Cài đặt → Ứng dụng & API, cột "Client ID" (ứng dụng có scope directory:read)
+pnpm exec wrangler secret put PORTAL_CLIENT_SECRET    # Client Secret (khoá cpk_…); mất thì bấm "Xoay Secret" ở Portal
+pnpm exec wrangler secret put PORTAL_WEBHOOK_SECRET   # whsec_… khi thêm webhook trỏ tới https://<sso>/api/portal/webhook
 ```
-prisma/schema.prisma      # Schema dữ liệu Prisma (User, Department, Client, v.v.)
-.github/workflows/ci.yml  # GitHub Actions kiểm lỗi và build checks
-src/                      # NestJS Backend API
-├── main.ts               # Khởi tạo ứng dụng
-├── app.module.ts         # Module gốc
-├── auth/                 # OIDC Core & Google OAuth
-├── token/                # Cấp và thu hồi Access/Refresh Token
-├── userinfo/             # API cung cấp thông tin người dùng theo scope
-├── admin/                # API quản trị (Users, Departments, Clients, ClubRoles)
-├── password/             # Xử lý quên/đặt lại mật khẩu qua Nodemailer
-├── cloudinary/           # Dịch vụ nén và quản lý tải ảnh đại diện lên Cloudinary CDN
-├── api/                  # API đồng bộ dữ liệu (tương thích ngược) cho các service khác gọi
-web-ui/                   # React Frontend (Vite)
-├── src/
-│   ├── main.tsx          # Điểm gắn ứng dụng Admin Console
-│   ├── login-main.tsx    # Điểm gắn trang Đăng nhập & Đặt lại mật khẩu
-│   ├── oidc-login-main.tsx # Điểm gắn trang Đăng nhập OIDC của các Client khác
-│   ├── pages/            # Các trang giao diện (Users, Departments, Clients, v.v.)
-│   ├── components/       # Component dùng chung (Dialog, SimpleSelect, v.v.)
-│   └── i18n/             # Đa ngôn ngữ (English / Tiếng Việt)
-```
-
----
-
-## 4. Các câu lệnh chính (Commands)
-
-| Lệnh | Chức năng |
-|---|---|
-| `pnpm build` | Biên dịch backend NestJS |
-| `pnpm build:ui` | Biên dịch frontend React |
-| `pnpm run lint` | Chạy bộ kiểm lỗi cú pháp ESLint |
-| `pnpm test` | Chạy Unit tests |
-| `pnpm test:e2e` | Chạy Integration/E2E tests |
-| `pnpm prisma:studio` | Xem và chỉnh sửa trực tiếp dữ liệu qua giao diện Web |
-| `pnpm keys:generate` | Tạo và in ra cặp khóa JWT ES256 |
+Webhook đăng ký 3 sự kiện: `member.created`, `member.updated`, `directory.changed`.
+Thử local: `node scripts/mock-portal.mjs` rồi `node scripts/sync-e2e.mjs` (cần `pnpm dev`, và `.dev.vars` có `PORTAL_URL=http://localhost:9911`, `PORTAL_CLIENT_ID=client_test`, `PORTAL_CLIENT_SECRET=cpk_test`, `PORTAL_WEBHOOK_SECRET=whsec_test`, `BETTER_AUTH_URL=http://localhost:8787`).
